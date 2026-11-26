@@ -2,6 +2,7 @@
 date = '2026-10-11T11:00:00+08:00'
 draft = false
 title = 'Hugo 搭建个人博客指南'
+slug = 'hugo-guide'
 summary = '从零开始使用 Hugo + Narrow 主题搭建个人博客，部署到 GitHub Pages 的完整流程。'
 tags = ['Hugo', '教程', 'GitHub']
 categories = ['教程']

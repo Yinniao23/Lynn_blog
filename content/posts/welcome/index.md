@@ -2,6 +2,7 @@
 date = '2026-10-11T10:00:00+08:00'
 draft = false
 title = '欢迎来到我的博客'
+slug = 'welcome'
 summary = '这是我的第一篇博客，记录建站初衷与未来计划。'
 tags = ['公告', '随笔']
 categories = ['随笔']

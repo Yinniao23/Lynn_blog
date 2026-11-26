@@ -2,6 +2,7 @@
 date = '2026-11-08T04:00:00+08:00'
 draft = false
 title = '论文阅读：SSHR——单阶段分层矫正的弱监督病理组织分割'
+slug = 'paper-sshr'
 summary = 'MICCAI 2026 Single-Stage Hierarchical Rectification for Weakly Supervised Histopathology Segmentation 阅读笔记：HFRM 模块如何在前向传播中净化 CAM，让单阶段方法超越多阶段流水线。'
 tags = ['论文阅读', '弱监督分割', '病理图像分析', 'MICCAI 2026', '论文复现']
 categories = ['论文阅读']

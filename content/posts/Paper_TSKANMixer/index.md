@@ -2,6 +2,7 @@
 date = '2026-11-09T10:00:00+08:00'
 draft = false
 title = '论文阅读：TSKANMixer——融合 Kolmogorov-Arnold 网络与 MLP-Mixer 的时间序列预测模型'
+slug = 'paper-tskan-mixer'
 summary = 'AAAI 2025 TSKANMixer: Kolmogorov-Arnold Networks with MLP-Mixer Model for Time Series Forecasting 阅读笔记：将 KAN 层引入全 MLP 的 TSMixer 架构，提出两种变体，在多个时序预测基准上精度优于原始 TSMixer，代价是训练速度显著变慢。'
 tags = ['论文阅读', '时间序列预测', 'KAN', 'TSMixer', '深度学习']
 categories = ['论文阅读']

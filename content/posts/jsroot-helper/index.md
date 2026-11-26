@@ -2,6 +2,7 @@
 date = '2026-11-11T10:00:00+08:00'
 draft = false
 title = '使用篡改猴配置脚本'
+slug = 'tampermonkey-guide'
 summary = '以深大期中教学评价为例，介绍篡改猴（Tampermonkey）的完整使用流程：安装扩展、从 GreasyFork 与 GitHub 获取脚本、导入配置，以及脚本的最终使用，并附安装失败时的替代路径。'
 tags = ['教程', '随笔', '脚本']
 categories = ['教程']

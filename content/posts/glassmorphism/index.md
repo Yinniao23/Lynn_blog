@@ -2,6 +2,7 @@
 date = '2026-10-11T12:00:00+08:00'
 draft = false
 title = '毛玻璃设计美学'
+slug = 'glassmorphism'
 summary = 'Glassmorphism 毛玻璃效果的设计原理与 CSS 实现，让界面通透而有层次。'
 tags = ['设计', 'CSS', 'UI']
 categories = ['设计']
