@@ -1,1 +1,31 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>病理图像分析 on 殷袅的幻想空间</title><link>https://yinniao23.github.io/tags/%E7%97%85%E7%90%86%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/</link><description>Recent content in 病理图像分析 on 殷袅的幻想空间</description><generator>Hugo</generator><language>en</language><lastBuildDate>Sun, 08 Nov 2026 04:00:00 +0800</lastBuildDate><atom:link href="https://yinniao23.github.io/tags/%E7%97%85%E7%90%86%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/index.xml" rel="self" type="application/rss+xml"/><item><title>论文阅读：SSHR——单阶段分层矫正的弱监督病理组织分割</title><link>https://yinniao23.github.io/posts/paper-sshr/</link><pubDate>Sun, 08 Nov 2026 04:00:00 +0800</pubDate><guid>https://yinniao23.github.io/posts/paper-sshr/</guid><description>MICCAI 2026 Single-Stage Hierarchical Rectification for Weakly Supervised Histopathology Segmentation 阅读笔记：HFRM 模块如何在前向传播中净化 CAM，让单阶段方法超越多阶段流水线。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>病理图像分析 on 殷袅的幻想空间</title>
+		<link>http://localhost:1313/tags/%E7%97%85%E7%90%86%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/</link>
+		<description>Recent content in 病理图像分析 on 殷袅的幻想空间</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 03 Dec 2026 03:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/tags/%E7%97%85%E7%90%86%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>论文阅读：C2RM-Seg——反事实推理与结构-语义先验的弱监督病理组织分割</title>
+				<link>http://localhost:1313/posts/paper-c2rm-seg/</link>
+				<pubDate>Thu, 03 Dec 2026 03:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-c2rm-seg/</guid>
+				<description>MICCAI 2026 C2RM-Seg: Causal Counterfactual Reasoning with Structural-Semantic Priors 阅读笔记：混淆因子对 CAM 的干扰，用因果反事实干预生成伪掩码，再用双路门控融合、UGM 损失完成分割。</description>
+			</item>
+			<item>
+				<title>论文阅读：SSHR——单阶段分层矫正的弱监督病理组织分割</title>
+				<link>http://localhost:1313/posts/paper-sshr/</link>
+				<pubDate>Sun, 08 Nov 2026 04:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-sshr/</guid>
+				<description>MICCAI 2026 Single-Stage Hierarchical Rectification for Weakly Supervised Histopathology Segmentation 阅读笔记：HFRM 模块如何在前向传播中净化 CAM，让单阶段方法超越多阶段流水线。</description>
+			</item>
+	</channel>
+</rss>

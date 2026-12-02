@@ -68,4 +68,16 @@ name = "sn0wing"
 url = "https://snyi001.github.io/"
 avatar = "avator_snow.jpg"
 description = "来自神秘国度的仙女"
+
+[[friends]]
+name = "Starry"
+url = "https://starryheihei.github.io/"
+avatar = "https://starryheihei.github.io/images/starry-icon.png"
+description = "二刺猿"
+
+[[friends]]
+name = "Srzhypc"
+url = "https://srzhypc.github.io/"
+avatar = "avator_Srzhypc.jpg"
+description = "有生见过最抽象的数学大蛇"
 +++

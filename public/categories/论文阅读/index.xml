@@ -1,1 +1,38 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>论文阅读 on 殷袅的幻想空间</title><link>https://yinniao23.github.io/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/</link><description>Recent content in 论文阅读 on 殷袅的幻想空间</description><generator>Hugo</generator><language>en</language><lastBuildDate>Mon, 09 Nov 2026 10:00:00 +0800</lastBuildDate><atom:link href="https://yinniao23.github.io/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/index.xml" rel="self" type="application/rss+xml"/><item><title>论文阅读：TSKANMixer——融合 Kolmogorov-Arnold 网络与 MLP-Mixer 的时间序列预测模型</title><link>https://yinniao23.github.io/posts/paper-tskan-mixer/</link><pubDate>Mon, 09 Nov 2026 10:00:00 +0800</pubDate><guid>https://yinniao23.github.io/posts/paper-tskan-mixer/</guid><description>AAAI 2025 TSKANMixer: Kolmogorov-Arnold Networks with MLP-Mixer Model for Time Series Forecasting 阅读笔记：将 KAN 层引入全 MLP 的 TSMixer 架构，提出两种变体，在多个时序预测基准上精度优于原始 TSMixer，代价是训练速度显著变慢。</description></item><item><title>论文阅读：SSHR——单阶段分层矫正的弱监督病理组织分割</title><link>https://yinniao23.github.io/posts/paper-sshr/</link><pubDate>Sun, 08 Nov 2026 04:00:00 +0800</pubDate><guid>https://yinniao23.github.io/posts/paper-sshr/</guid><description>MICCAI 2026 Single-Stage Hierarchical Rectification for Weakly Supervised Histopathology Segmentation 阅读笔记：HFRM 模块如何在前向传播中净化 CAM，让单阶段方法超越多阶段流水线。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>论文阅读 on 殷袅的幻想空间</title>
+		<link>http://localhost:1313/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/</link>
+		<description>Recent content in 论文阅读 on 殷袅的幻想空间</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 03 Dec 2026 03:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>论文阅读：C2RM-Seg——反事实推理与结构-语义先验的弱监督病理组织分割</title>
+				<link>http://localhost:1313/posts/paper-c2rm-seg/</link>
+				<pubDate>Thu, 03 Dec 2026 03:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-c2rm-seg/</guid>
+				<description>MICCAI 2026 C2RM-Seg: Causal Counterfactual Reasoning with Structural-Semantic Priors 阅读笔记：混淆因子对 CAM 的干扰，用因果反事实干预生成伪掩码，再用双路门控融合、UGM 损失完成分割。</description>
+			</item>
+			<item>
+				<title>论文阅读：TSKANMixer——融合 Kolmogorov-Arnold 网络与 MLP-Mixer 的时间序列预测模型</title>
+				<link>http://localhost:1313/posts/paper-tskan-mixer/</link>
+				<pubDate>Mon, 09 Nov 2026 10:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-tskan-mixer/</guid>
+				<description>AAAI 2025 TSKANMixer: Kolmogorov-Arnold Networks with MLP-Mixer Model for Time Series Forecasting 阅读笔记：将 KAN 层引入全 MLP 的 TSMixer 架构，提出两种变体，在多个时序预测基准上精度优于原始 TSMixer，代价是训练速度显著变慢。</description>
+			</item>
+			<item>
+				<title>论文阅读：SSHR——单阶段分层矫正的弱监督病理组织分割</title>
+				<link>http://localhost:1313/posts/paper-sshr/</link>
+				<pubDate>Sun, 08 Nov 2026 04:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-sshr/</guid>
+				<description>MICCAI 2026 Single-Stage Hierarchical Rectification for Weakly Supervised Histopathology Segmentation 阅读笔记：HFRM 模块如何在前向传播中净化 CAM，让单阶段方法超越多阶段流水线。</description>
+			</item>
+	</channel>
+</rss>
