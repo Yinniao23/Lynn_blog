@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>视觉 Transformer on 殷袅的幻想空间</title>
+		<link>http://localhost:1313/tags/%E8%A7%86%E8%A7%89-transformer/</link>
+		<description>Recent content in 视觉 Transformer on 殷袅的幻想空间</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 10 Dec 2026 10:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/tags/%E8%A7%86%E8%A7%89-transformer/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>论文阅读：Vision Transformer 与 Masked Autoencoders</title>
+				<link>http://localhost:1313/posts/paper-vit-mae/</link>
+				<pubDate>Thu, 10 Dec 2026 10:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-vit-mae/</guid>
+				<description>结合 ViT 与 MAE 两篇论文，整理图像图块化表示、Transformer 编码器以及掩码重建式自监督预训练的基本原理，并说明二者在视觉模型中的关系。</description>
+			</item>
+	</channel>
+</rss>

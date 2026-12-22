@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 03 Dec 2026 03:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Thu, 10 Dec 2026 10:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="http://localhost:1313/tags/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>论文阅读：Vision Transformer 与 Masked Autoencoders</title>
+				<link>http://localhost:1313/posts/paper-vit-mae/</link>
+				<pubDate>Thu, 10 Dec 2026 10:00:00 +0800</pubDate>
+				<guid>http://localhost:1313/posts/paper-vit-mae/</guid>
+				<description>结合 ViT 与 MAE 两篇论文，整理图像图块化表示、Transformer 编码器以及掩码重建式自监督预训练的基本原理，并说明二者在视觉模型中的关系。</description>
+			</item>
 			<item>
 				<title>论文阅读：C2RM-Seg——反事实推理与结构-语义先验的弱监督病理组织分割</title>
 				<link>http://localhost:1313/posts/paper-c2rm-seg/</link>
