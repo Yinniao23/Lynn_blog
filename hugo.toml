@@ -126,6 +126,10 @@ mainSections = ["posts"]
       name = "Email"
       url = "mailto:1025614384@qq.com"
       icon = "email"
+    [[params.author.social]]
+      name = "学习资料"
+      url = "/study/"
+      icon = "book-open"
 
   # 页头配置
   [params.header]

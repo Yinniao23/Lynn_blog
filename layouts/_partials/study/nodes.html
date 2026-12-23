@@ -1,0 +1,65 @@
+{{- /* 递归渲染文件夹树：文件夹（可折叠）与文件行；由 layouts/study/list.html 调用 */ -}}
+{{- $svgFolder := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>` -}}
+{{- $svgEye := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>` -}}
+{{- $svgDownload := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>` -}}
+{{- $svgTriangle := `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.4 8.6 6l-4.4 3.6Z" fill="currentColor"/></svg>` -}}
+{{- $catId := .catId -}}
+{{- range .nodes -}}
+  {{- if eq .type "folder" -}}
+    <div class="study-folder" data-folder data-open="false">
+      <button type="button" class="study-folder-head" aria-expanded="false">
+        <span class="study-folder-icon">{{ $svgFolder | safeHTML }}</span>
+        <span class="study-folder-name" title="{{ .name }}">{{ .name }}</span>
+        <span class="study-folder-meta">{{ .count }} 个文件 · {{ .sizeText }}</span>
+        <span class="study-folder-toggle" aria-hidden="true">{{ $svgTriangle | safeHTML }}</span>
+      </button>
+      <div class="study-folder-body" hidden>
+        {{ partial "study/nodes.html" (dict "nodes" .children "catId" $catId) }}
+      </div>
+    </div>
+  {{- else -}}
+    {{- $f := . -}}
+    <article
+      class="study-file study-ext-{{ $f.ext }}"
+      data-cat="{{ $catId }}"
+      data-name="{{ $f.name }}"
+      data-ext="{{ $f.ext }}"
+      data-size-text="{{ $f.sizeText }}"
+      data-url="{{ $f.url }}"
+      data-source="{{ $f.source }}"
+      data-asset="{{ $f.asset }}"
+      data-preview="{{ $f.preview }}"
+      data-preview-url="{{ $f.previewUrl }}"
+      data-search="{{ $f.search }}"
+    >
+      <div class="study-file-icon"><span>{{ upper $f.ext }}</span></div>
+      <div class="study-file-info">
+        <div class="study-file-name" title="{{ $f.name }}">{{ $f.name }}</div>
+        <div class="study-file-meta">
+          <span>{{ $f.sizeText }}</span>
+          <span class="study-meta-dot">·</span>
+          <span>{{ upper $f.ext }} 文件</span>
+          {{ if eq $f.source "release" }}
+            <span class="study-tag study-tag-large">大文件</span>
+          {{ end }}
+        </div>
+      </div>
+      <div class="study-file-actions">
+        {{ if $f.preview }}
+          <button type="button" class="study-btn study-btn-ghost study-preview-btn">
+            {{ $svgEye | safeHTML }}<span>预览</span>
+          </button>
+        {{ end }}
+        {{ if eq $f.source "repo" }}
+          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" download="{{ path.Base $f.name }}" title="下载 {{ path.Base $f.name }}">
+            {{ $svgDownload | safeHTML }}<span>下载</span>
+          </a>
+        {{ else }}
+          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" target="_blank" rel="noopener noreferrer" title="下载 {{ path.Base $f.name }}">
+            {{ $svgDownload | safeHTML }}<span>下载</span>
+          </a>
+        {{ end }}
+      </div>
+    </article>
+  {{- end -}}
+{{- end -}}

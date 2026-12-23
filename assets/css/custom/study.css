@@ -1,0 +1,1076 @@
+/* ================================================================
+   学习资料页面（/study/）
+   与博客毛玻璃风格保持一致：卡片半透明 + 背景模糊 + 圆角
+   ================================================================ */
+
+.study-page {
+  --study-glass: color-mix(in srgb, var(--color-card) 52%, transparent);
+  --study-glass-strong: color-mix(in srgb, var(--color-card) 72%, transparent);
+  --study-glass-border: color-mix(in srgb, var(--color-border) 50%, transparent);
+  --study-radius: 1.1rem;
+  --study-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --study-shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.12), 0 0 0 1px color-mix(in srgb, var(--color-primary) 12%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding-bottom: 0.5rem;
+}
+
+.dark .study-page {
+  --study-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --study-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px color-mix(in srgb, var(--color-primary) 16%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------------- 头部 ---------------- */
+.study-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.1rem;
+  padding: 1.9rem 2rem 1.7rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-card) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 46%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--study-shadow);
+}
+
+.study-hero::before {
+  content: "";
+  position: absolute;
+  top: -70%;
+  right: -8%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 26%, transparent) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.study-hero::after {
+  content: "";
+  position: absolute;
+  bottom: -80%;
+  left: -6%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-secondary) 30%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.study-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.study-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.study-hero-eyebrow svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.study-hero-title {
+  margin: 0 0 0.5rem;
+  font-size: 2.1rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-foreground);
+}
+
+.study-hero-desc {
+  max-width: 44rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.study-hero-desc p {
+  margin: 0;
+}
+
+.study-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+}
+
+.study-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.study-stat-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.study-stat-label {
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground);
+}
+
+.study-stat-sep {
+  width: 1px;
+  height: 1.05rem;
+  background: color-mix(in srgb, var(--color-border) 90%, transparent);
+}
+
+/* ---------------- 工具栏 ---------------- */
+.study-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--study-radius);
+  background: var(--study-glass);
+  border: 1px solid var(--study-glass-border);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: var(--study-shadow);
+}
+
+.study-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.8rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.study-search:focus-within {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  background: color-mix(in srgb, var(--color-card) 88%, transparent);
+}
+
+.study-search > svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--color-muted-foreground);
+}
+
+.study-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-foreground);
+  font-size: 0.9rem;
+}
+
+.study-search-input::placeholder {
+  color: color-mix(in srgb, var(--color-muted-foreground) 80%, transparent);
+}
+
+.study-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.study-search-kbd {
+  flex: none;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--color-muted-foreground);
+  background: color-mix(in srgb, var(--color-muted) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+
+.study-search:focus-within .study-search-kbd {
+  opacity: 0;
+}
+
+.study-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.study-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  background: color-mix(in srgb, var(--color-card) 55%, transparent);
+  color: var(--color-muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.study-chip:hover {
+  color: var(--color-foreground);
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+.study-chip-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.05rem 0.36rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-muted) 85%, transparent);
+  color: var(--color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.study-chip.is-active {
+  color: var(--color-primary-foreground);
+  background: color-mix(in srgb, var(--color-primary) 90%, transparent);
+  border-color: transparent;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+
+.study-chip.is-active .study-chip-count {
+  background: color-mix(in srgb, var(--color-primary-foreground) 22%, transparent);
+  color: var(--color-primary-foreground);
+}
+
+.study-result-info {
+  margin: 0 0 0.6rem 0.2rem;
+  font-size: 0.82rem;
+  color: var(--color-muted-foreground);
+}
+
+/* ---------------- 文件夹（树形，可折叠） ---------------- */
+.study-cat {
+  margin-bottom: 0.85rem;
+  animation: study-rise 0.45s ease both;
+}
+
+.study-cat[hidden],
+.study-folder[hidden],
+.study-folder-body[hidden],
+.study-file[hidden] {
+  display: none;
+}
+
+/* 文件夹头部（整行是一个按钮，点哪都能开合） */
+.study-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.62rem 0.8rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--study-glass-border);
+  background: var(--study-glass);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: var(--study-shadow);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.study-folder-head:hover {
+  background: var(--study-glass-strong);
+  border-color: color-mix(in srgb, var(--color-primary) 32%, transparent);
+  box-shadow: var(--study-shadow-hover);
+}
+
+.study-folder-head:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* 一级文件夹（课程）头部 */
+.study-folder-top > .study-folder-head {
+  padding: 0.72rem 0.9rem;
+}
+
+.study-cat-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.6rem;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.study-cat-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.study-cat-title {
+  min-width: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--color-foreground);
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-cat-meta {
+  margin-left: auto;
+  font-size: 0.76rem;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+/* 嵌套子文件夹头部：更轻量 */
+.study-folder-body .study-folder-head {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--color-card) 42%, transparent);
+  box-shadow: none;
+}
+
+.study-folder-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 0.5rem;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+}
+
+.study-folder-icon svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.study-folder-name {
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-folder-meta {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+/* 右侧小三角开关：关闭时朝右，展开后转 90° 朝下 */
+.study-folder-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-left: 0.15rem;
+  border-radius: 0.5rem;
+  color: var(--color-muted-foreground);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.study-folder-toggle svg {
+  width: 0.72rem;
+  height: 0.72rem;
+  transition: transform 0.22s ease;
+}
+
+.study-folder-head:hover .study-folder-toggle {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.study-folder-head[aria-expanded="true"] .study-folder-toggle {
+  color: var(--color-primary);
+}
+
+.study-folder-head[aria-expanded="true"] .study-folder-toggle svg {
+  transform: rotate(90deg);
+}
+
+/* 文件夹内容区 */
+.study-folder-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+/* 文件夹里的内容整体缩进，并带一条竖向引导线（课程文件夹与嵌套子文件夹都缩进） */
+.study-folder-top > .study-folder-body,
+.study-folder-body .study-folder-body {
+  margin-left: 0.75rem;
+  padding-left: 0.8rem;
+  border-left: 1px dashed color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+
+/* ---------------- 文件行 ---------------- */
+.study-file {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.68rem 0.8rem;
+  border-radius: 0.95rem;
+  background: var(--study-glass);
+  border: 1px solid var(--study-glass-border);
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  box-shadow: var(--study-shadow);
+  transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.study-file[hidden] {
+  display: none;
+}
+
+.study-file:hover {
+  transform: translateY(-2px);
+  background: var(--study-glass-strong);
+  border-color: color-mix(in srgb, var(--color-primary) 32%, transparent);
+  box-shadow: var(--study-shadow-hover);
+}
+
+.study-file-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.75rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--study-accent, var(--color-muted-foreground));
+  background: color-mix(in srgb, var(--study-accent, var(--color-muted-foreground)) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--study-accent, var(--color-muted-foreground)) 24%, transparent);
+}
+
+.study-file-icon span {
+  transform: scale(1);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.1rem;
+}
+
+/* 各类型配色 */
+.study-ext-pdf { --study-accent: #dc4c4c; }
+.study-ext-doc, .study-ext-docx { --study-accent: #2f74c0; }
+.study-ext-ppt, .study-ext-pptx { --study-accent: #d97706; }
+.study-ext-xls, .study-ext-xlsx, .study-ext-csv { --study-accent: #1f9d63; }
+.study-ext-zip, .study-ext-rar, .study-ext-7z { --study-accent: #8b5cf6; }
+.study-ext-txt, .study-ext-md { --study-accent: #0d9488; }
+.study-ext-cpp, .study-ext-h, .study-ext-asm, .study-ext-vcproj { --study-accent: #4f6bd8; }
+.study-ext-exe, .study-ext-hlp, .study-ext-cnt { --study-accent: #7b8494; }
+.study-ext-png, .study-ext-jpg, .study-ext-jpeg, .study-ext-gif, .study-ext-webp { --study-accent: #c026a3; }
+
+.dark .study-ext-pdf { --study-accent: #ff7b7b; }
+.dark .study-ext-doc, .dark .study-ext-docx { --study-accent: #6ea8ea; }
+.dark .study-ext-ppt, .dark .study-ext-pptx { --study-accent: #f5a524; }
+.dark .study-ext-zip, .dark .study-ext-rar, .dark .study-ext-7z { --study-accent: #a78bfa; }
+.dark .study-ext-txt, .dark .study-ext-md { --study-accent: #2dd4bf; }
+.dark .study-ext-cpp, .dark .study-ext-h, .dark .study-ext-asm, .dark .study-ext-vcproj { --study-accent: #8ba4f5; }
+
+.study-file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.study-file-name {
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--color-foreground);
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.study-file-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.18rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+.study-meta-dot {
+  opacity: 0.55;
+}
+
+.study-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.04rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.study-tag-preview {
+  color: color-mix(in srgb, var(--color-primary) 85%, var(--color-foreground));
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.study-tag-large {
+  color: #9a5b00;
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+}
+
+.dark .study-tag-large {
+  color: #fbbf24;
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+}
+
+.study-tag-pending {
+  color: #b45309;
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  animation: study-pulse 1.6s ease-in-out infinite;
+}
+
+.dark .study-tag-pending {
+  color: #fcd34d;
+}
+
+.study-file-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* ---------------- 按钮 ---------------- */
+.study-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: 0.68rem;
+  border: 1px solid transparent;
+  font-size: 0.79rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.study-btn svg {
+  flex: none;
+  width: 0.92rem;
+  height: 0.92rem;
+}
+
+.study-btn-ghost {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-muted) 62%, transparent);
+  border-color: color-mix(in srgb, var(--color-border) 62%, transparent);
+}
+
+.study-btn-ghost:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  transform: translateY(-1px);
+}
+
+.study-btn-primary {
+  color: var(--color-primary-foreground);
+  background: color-mix(in srgb, var(--color-primary) 88%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.study-btn-primary:hover {
+  transform: translateY(-1px);
+  background: var(--color-primary);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-primary) 32%, transparent);
+}
+
+.study-btn:focus-visible,
+.study-chip:focus-visible,
+.study-modal-close:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.study-btn.is-disabled,
+.study-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+/* ---------------- 空状态 / 脚注 ---------------- */
+.study-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3rem 1rem;
+  border-radius: var(--study-radius);
+  background: var(--study-glass);
+  border: 1px dashed color-mix(in srgb, var(--color-border) 85%, transparent);
+  color: var(--color-muted-foreground);
+  text-align: center;
+}
+
+.study-empty[hidden] {
+  display: none;
+}
+
+.study-empty svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  opacity: 0.5;
+  margin-bottom: 0.35rem;
+}
+
+.study-empty-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.study-empty-desc {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.study-footnote {
+  margin: 0.4rem 0.2rem 0;
+  font-size: 0.76rem;
+  line-height: 1.7;
+  color: var(--color-muted-foreground);
+  opacity: 0.85;
+}
+
+/* ---------------- 预览弹窗 ---------------- */
+html.study-modal-open,
+html.study-modal-open body {
+  overflow: hidden;
+}
+
+.study-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.study-modal[hidden] {
+  display: none;
+}
+
+.study-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 16, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: study-fade 0.2s ease;
+}
+
+.study-modal-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, 100%);
+  height: min(88vh, 920px);
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  animation: study-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.study-modal-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+  background: color-mix(in srgb, var(--color-card) 70%, transparent);
+}
+
+.study-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.study-modal-ext {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.9rem;
+  height: 2.2rem;
+  padding: 0 0.5rem;
+  border-radius: 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.study-modal-titles {
+  min-width: 0;
+}
+
+.study-modal-name {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.study-modal-sub {
+  font-size: 0.74rem;
+  color: var(--color-muted-foreground);
+  margin-top: 0.05rem;
+}
+
+.study-modal-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.study-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.study-modal-close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.study-modal-close:hover {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-muted) 75%, transparent);
+}
+
+.study-modal-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: color-mix(in srgb, var(--color-muted) 55%, transparent);
+  overflow: hidden;
+}
+
+.study-modal-body iframe.study-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.study-modal-body img.study-image {
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 0.75rem;
+  box-sizing: border-box;
+}
+
+.study-modal-body pre.study-text {
+  margin: 0;
+  width: 100%;
+  padding: 1.1rem 1.25rem;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-foreground);
+  background: transparent;
+}
+
+.study-modal-body pre.study-text::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.study-modal-body pre.study-text::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-muted-foreground) 35%, transparent);
+}
+
+.study-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--color-muted-foreground);
+  background: color-mix(in srgb, var(--color-card) 55%, transparent);
+  z-index: 2;
+  text-align: center;
+  padding: 1rem;
+}
+
+.study-loader.is-hidden {
+  display: none;
+}
+
+.study-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-top-color: var(--color-primary);
+  animation: study-spin 0.8s linear infinite;
+}
+
+.study-modal-error {
+  margin: auto;
+  padding: 2rem 1.5rem;
+  max-width: 26rem;
+  text-align: center;
+  color: var(--color-muted-foreground);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.study-modal-error strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--color-foreground);
+  font-size: 0.95rem;
+}
+
+/* ---------------- 动画 ---------------- */
+@keyframes study-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes study-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes study-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes study-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes study-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 720px) {
+  .study-hero {
+    padding: 1.35rem 1.2rem 1.25rem;
+  }
+
+  .study-hero-title {
+    font-size: 1.65rem;
+  }
+
+  .study-folder-head {
+    gap: 0.5rem;
+    padding: 0.58rem 0.65rem;
+  }
+
+  .study-cat-title {
+    font-size: 1rem;
+  }
+
+  .study-cat-meta,
+  .study-folder-meta {
+    font-size: 0.7rem;
+  }
+
+  .study-folder-top > .study-folder-body,
+  .study-folder-body .study-folder-body {
+    margin-left: 0.3rem;
+    padding-left: 0.6rem;
+  }
+
+  /* 分类筛选在窄屏改为横向滑动，避免占用过多纵向空间 */
+  .study-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem 0.15rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .study-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .study-chip {
+    flex: none;
+  }
+
+  .study-file {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.7rem;
+  }
+
+  .study-file-icon {
+    width: 2.35rem;
+    height: 2.35rem;
+    font-size: 0.56rem;
+  }
+
+  .study-file-actions {
+    width: 100%;
+    padding-left: calc(2.35rem + 0.65rem);
+  }
+
+  .study-file-actions .study-btn {
+    flex: 1;
+  }
+
+  .study-modal {
+    padding: 0.6rem;
+  }
+
+  .study-modal-panel {
+    height: min(92vh, 100%);
+    border-radius: 0.95rem;
+  }
+
+  .study-modal-open-text {
+    display: none;
+  }
+
+  .study-modal-head {
+    padding: 0.65rem 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .study-search-kbd {
+    display: none;
+  }
+
+  .study-stat-num {
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-cat,
+  .study-modal-panel,
+  .study-modal-backdrop,
+  .study-tag-pending,
+  .study-spinner {
+    animation: none;
+  }
+
+  .study-file,
+  .study-btn,
+  .study-chip {
+    transition: none;
+  }
+}

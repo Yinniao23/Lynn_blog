@@ -1,0 +1,6 @@
+{
+  "_说明": "手动指定文件的 slug（下载链接里的英文名）。键 = 文件相对桌面「学习资料」的路径（用 / 分隔），根目录文件直接写文件名；值 = 想要的 slug（小写字母、数字、连字符）。不写的文件自动按拼音生成。以 _ 开头的键会被忽略。",
+  "_示例": "「数字电路实验/实验1 实验报告.docx」: \"lab-1-report\"",
+  "线性代数/深圳大学《线性代数》期末试卷及参考答案.pdf": "linear-algebra-final-exam-answers",
+  "通识与公共课/25秋大心UOOC期末答案final.txt": "25-autumn-mental-health-uooc-final-answers"
+}

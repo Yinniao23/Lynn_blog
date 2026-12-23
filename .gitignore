@@ -1,0 +1,7 @@
+# Hugo 构建产物（由 GitHub Actions 构建后发布到 yinniao23.github.io，无需提交）
+public/
+resources/
+.hugo_build.lock
+
+# 学习资料构建中间产物
+tools/study/.build/
