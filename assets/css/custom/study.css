@@ -288,6 +288,7 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0.62rem 0.8rem;
   border-radius: 0.95rem;
@@ -338,17 +339,21 @@
 }
 
 .study-cat-title {
+  flex: 1 1 auto;
   min-width: 0;
   font-size: 1.12rem;
   font-weight: 800;
+  line-height: 1.35;
   color: var(--color-foreground);
   letter-spacing: -0.005em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 一行放不下时自动换行，不再截断成省略号 */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .study-cat-meta {
+  flex: none;
   margin-left: auto;
   font-size: 0.76rem;
   color: var(--color-muted-foreground);
@@ -381,16 +386,20 @@
 }
 
 .study-folder-name {
+  flex: 1 1 auto;
   min-width: 0;
   font-size: 0.92rem;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--color-foreground);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 一行放不下时自动换行 */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .study-folder-meta {
+  flex: none;
   margin-left: auto;
   font-size: 0.74rem;
   color: var(--color-muted-foreground);
@@ -844,6 +853,55 @@ html.study-modal-open body {
   height: 100%;
   border: 0;
   background: #fff;
+}
+
+/* 手机端 pdf.js 逐页预览 */
+.study-modal-body .study-pdf {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0.55rem 0.5rem 0.9rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: color-mix(in srgb, var(--color-muted) 45%, transparent);
+}
+
+.study-pdf-page {
+  position: relative;
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 0.4rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  min-height: 6rem;
+}
+
+.study-pdf-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.study-pdf-pageno {
+  font-size: 0.74rem;
+  color: #9aa3b2;
+  user-select: none;
+}
+
+.study-pdf-page.is-ready .study-pdf-pageno {
+  display: none;
+}
+
+.study-pdf-page.is-error .study-pdf-pageno {
+  color: var(--color-muted-foreground);
 }
 
 .study-modal-body img.study-image {

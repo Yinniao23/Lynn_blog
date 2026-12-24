@@ -106,6 +106,9 @@ mainSections = ["posts"]
   defaultAuthor = "Yinniao"
   language = "zh-CN"
   shortName = "Yinniao"
+
+  # 默认配色方案（必须放在 [params] 顶层；之前误写在 [params.toc] 下不生效）
+  colorScheme = "nord"
   images = ["/images/avatar.jpg"]
 
   # Favicon（JPEG 格式）
@@ -153,9 +156,6 @@ mainSections = ["posts"]
     enabled = true
     position = "side"
     pinned = false
-
-  # 默认配色方案
-  colorScheme = "nord"
 
   # 可选配色主题
   [params.themes.default]

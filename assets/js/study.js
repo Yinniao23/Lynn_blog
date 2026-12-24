@@ -2,6 +2,7 @@
    学习资料页面交互
    1. 文件夹开合（默认全部关闭）+ 搜索 + 分类筛选
    2. 预览弹窗（PDF / 图片 / 文本），「新窗口打开」打开预览地址
+      手机/触屏端 PDF 改用 pdf.js 逐页按需渲染（见 openPdfPreview）
    3. 大文件（GitHub Releases）可用性检测：未上传完成的显示「上传中」
    ================================================================ */
 (function () {
@@ -197,6 +198,208 @@
     }
   }
 
+  /* ------------------------------------------------------------
+     PDF 预览：手机端用 pdf.js 逐页渲染
+     手机浏览器自带的 PDF 查看器通常要等整份文件下载/解析完才显示，
+     大文件在手机上容易一直转圈或失败。这里在手机/触屏端改用 pdf.js：
+     按需分块请求、先渲染第一页，其余页滚动到附近再渲染，离开后释放内存。
+     ------------------------------------------------------------ */
+  var PDFJS_BASE = "/study/vendor/pdfjs/";
+  var pdfjsPromise = null;
+  var activeCleanup = null;
+
+  function cleanupPreview() {
+    if (typeof activeCleanup === "function") {
+      try {
+        activeCleanup();
+      } catch (e) {}
+    }
+    activeCleanup = null;
+  }
+
+  function preferPdfJs() {
+    var ua = navigator.userAgent || "";
+    var mobileUA = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
+    var iPadOS = navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua);
+    return mobileUA || iPadOS || window.matchMedia("(max-width: 820px)").matches;
+  }
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    pdfjsPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = PDFJS_BASE + "pdf.min.js";
+      script.onload = function () {
+        if (!window.pdfjsLib) {
+          reject(new Error("pdfjs unavailable"));
+          return;
+        }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      };
+      script.onerror = function () {
+        pdfjsPromise = null;
+        reject(new Error("pdfjs load error"));
+      };
+      document.head.appendChild(script);
+    });
+    return pdfjsPromise;
+  }
+
+  function openPdfPreview(src, title, loader, finish) {
+    var wrap = document.createElement("div");
+    wrap.className = "study-pdf";
+    wrap.setAttribute("role", "document");
+    wrap.setAttribute("aria-label", title);
+    body.appendChild(wrap);
+    body.appendChild(loader);
+
+    var disposed = false;
+    var doc = null;
+    var observer = null;
+    var loadingTask = null;
+    var rendered = new Map();
+
+    function releasePage(el) {
+      var entry = rendered.get(el);
+      if (!entry) return;
+      rendered.delete(el);
+      if (entry.task) {
+        try {
+          entry.task.cancel();
+        } catch (e) {}
+      }
+      if (entry.canvas) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+        if (entry.canvas.parentNode) entry.canvas.parentNode.removeChild(entry.canvas);
+      }
+      el.classList.remove("is-ready");
+    }
+
+    function renderPage(el) {
+      if (disposed || !doc || rendered.has(el) || el.getAttribute("data-busy") === "1") return;
+      var num = Number(el.getAttribute("data-page"));
+      el.setAttribute("data-busy", "1");
+      doc
+        .getPage(num)
+        .then(function (page) {
+          if (disposed) return;
+          var width = wrap.clientWidth - 16;
+          if (width < 120) width = 120;
+          var base = page.getViewport({ scale: 1 });
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var viewport = page.getViewport({ scale: (width / base.width) * dpr });
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.floor(viewport.width));
+          canvas.height = Math.max(1, Math.floor(viewport.height));
+          var ctx = canvas.getContext("2d", { alpha: false });
+          var task = page.render({ canvasContext: ctx, viewport: viewport });
+          rendered.set(el, { canvas: canvas, task: task });
+          return task.promise.then(function () {
+            if (disposed) return;
+            var label = el.querySelector(".study-pdf-pageno");
+            if (label) label.parentNode.removeChild(label);
+            el.appendChild(canvas);
+            el.classList.add("is-ready");
+            finish();
+          });
+        })
+        .catch(function (err) {
+          if (disposed) return;
+          if (err && err.name === "RenderingCancelledException") return;
+          el.classList.add("is-error");
+          var label = el.querySelector(".study-pdf-pageno");
+          if (label) label.textContent = "第 " + num + " 页加载失败";
+          finish();
+        })
+        .then(function () {
+          el.removeAttribute("data-busy");
+        });
+    }
+
+    loadPdfJs()
+      .then(function (pdfjsLib) {
+        if (disposed) return;
+        loadingTask = pdfjsLib.getDocument({
+          url: src,
+          rangeChunkSize: 65536,
+          disableAutoFetch: true,
+          disableStream: false,
+        });
+        return loadingTask.promise.then(function (pdfDoc) {
+          if (disposed) {
+            pdfDoc.destroy();
+            return;
+          }
+          doc = pdfDoc;
+          return doc.getPage(1).then(function (firstPage) {
+            if (disposed) return;
+            var base = firstPage.getViewport({ scale: 1 });
+            for (var i = 1; i <= doc.numPages; i++) {
+              var el = document.createElement("div");
+              el.className = "study-pdf-page";
+              el.setAttribute("data-page", String(i));
+              el.style.aspectRatio = base.width + " / " + base.height;
+              var no = document.createElement("span");
+              no.className = "study-pdf-pageno";
+              no.textContent = "第 " + i + " 页";
+              el.appendChild(no);
+              wrap.appendChild(el);
+            }
+            observer = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting) renderPage(entry.target);
+                  else releasePage(entry.target);
+                });
+              },
+              { root: wrap, rootMargin: "800px 0px" }
+            );
+            Array.prototype.forEach.call(wrap.children, function (el) {
+              observer.observe(el);
+            });
+          });
+        });
+      })
+      .catch(function () {
+        if (disposed) return;
+        // pdf.js 加载失败时退回浏览器原生 iframe 预览
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        var iframe = document.createElement("iframe");
+        iframe.className = "study-frame";
+        iframe.title = title;
+        iframe.setAttribute("allowfullscreen", "");
+        iframe.src = src + "#view=FitH";
+        iframe.addEventListener("load", finish);
+        body.insertBefore(iframe, loader);
+      });
+
+    activeCleanup = function () {
+      disposed = true;
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      rendered.forEach(function (entry) {
+        if (entry.task) {
+          try {
+            entry.task.cancel();
+          } catch (e) {}
+        }
+      });
+      rendered.clear();
+      if (loadingTask) {
+        try {
+          loadingTask.destroy();
+        } catch (e) {}
+        loadingTask = null;
+      }
+      doc = null;
+    };
+  }
+
   function openModal(row, trigger) {
     var d = row.dataset;
     var ext = (d.ext || "").toUpperCase();
@@ -237,6 +440,7 @@
     }
 
     // 内容区
+    cleanupPreview();
     body.innerHTML = "";
     var loader = makeLoader();
     var slowTimer = setTimeout(function () {
@@ -252,14 +456,18 @@
     var src = d.previewUrl || "";
 
     if (type === "pdf") {
-      var iframe = document.createElement("iframe");
-      iframe.className = "study-frame";
-      iframe.title = d.name || "PDF 预览";
-      iframe.setAttribute("allowfullscreen", "");
-      iframe.src = src + "#view=FitH";
-      iframe.addEventListener("load", finish);
-      body.appendChild(iframe);
-      body.appendChild(loader);
+      if (preferPdfJs()) {
+        openPdfPreview(src, d.name || "PDF 预览", loader, finish);
+      } else {
+        var iframe = document.createElement("iframe");
+        iframe.className = "study-frame";
+        iframe.title = d.name || "PDF 预览";
+        iframe.setAttribute("allowfullscreen", "");
+        iframe.src = src + "#view=FitH";
+        iframe.addEventListener("load", finish);
+        body.appendChild(iframe);
+        body.appendChild(loader);
+      }
     } else if (type === "image") {
       var img = document.createElement("img");
       img.className = "study-image";
@@ -301,6 +509,7 @@
     if (modal.hidden) return;
     modal.hidden = true;
     document.documentElement.classList.remove("study-modal-open");
+    cleanupPreview();
     body.innerHTML = "";
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     lastFocus = null;
