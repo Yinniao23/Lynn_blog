@@ -63,6 +63,7 @@ BUILD_DIR = REPO_ROOT / "tools" / "study" / ".build"
 STATIC_FILES = REPO_ROOT / "static" / "study" / "files"
 STATIC_PREVIEW = REPO_ROOT / "static" / "study" / "preview"
 DATA_FILE = REPO_ROOT / "data" / "study.json"
+DOWNLOAD_NAMES_FILE = REPO_ROOT / "static" / "study" / "download-names.json"
 SLUG_OVERRIDES_FILE = REPO_ROOT / "tools" / "study" / "slugs.json"
 
 # 分类：目录名 -> (id, 展示名)，顺序即页面展示顺序；未列出的目录回退为拼音 slug
@@ -332,6 +333,7 @@ def main() -> int:
     listing = []
     expected_files: set[Path] = set()
     expected_previews: set[Path] = set()
+    download_names: dict[str, str] = {}
 
     # 1. 收集文件
     entries = []
@@ -467,6 +469,7 @@ def main() -> int:
             dest = STATIC_FILES / cat_id / filename
             dest.parent.mkdir(parents=True, exist_ok=True)
             expected_files.add(dest)
+            download_names[f"{cat_id}/{filename}"] = rel.name
             if not args.no_copy:
                 copy_file(full, dest)
             if ext == "pdf":
@@ -536,6 +539,10 @@ def main() -> int:
         "categories": categories,
     }
     DATA_FILE.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    # slug 路径 -> 原文件名，供 Service Worker 下载时还原文件名（微信等内置浏览器用）
+    DOWNLOAD_NAMES_FILE.write_text(
+        json.dumps(download_names, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     # 删除已不在清单里的旧文件（重命名/删除资料后遗留的文件与预览）
     removed = 0

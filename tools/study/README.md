@@ -51,7 +51,7 @@ data/study.json           # 页面清单（分类、分组、文件、大小、�
 预览能力：PDF 原生预览；doc/docx/ppt/pptx 用本机 Office 转成 PDF 预览；png/jpg 等图片、txt/md/csv 文本直接预览；其余（zip/rar/xls 等）只能下载。
 预览弹窗里的「新窗口打开」打开的是**预览地址**（Office 文档即转换后的 PDF），在浏览器新标签里直接看，不会触发下载；「下载」才是下载原文件。
 
-下载文件名：仓库内的小文件（`< 20MB`）在手机端会先用 `fetch` 取回再通过 Blob 链接以**原文件名**下载（手机浏览器和微信/QQ 内置浏览器常忽略 `<a download>`，直接用英文 slug 当文件名）；桌面端仍直接使用 `<a download>`。大文件（GitHub Releases）受 GitHub 下载响应限制，文件名仍为 Release 资源名（`分类id-slug.ext`）。
+下载文件名：仓库内的小文件（`< 20MB`）在手机端会以**原文件名**保存——普通手机浏览器用 `fetch` + Blob 链接；微信 / QQ 等内置浏览器不支持 `blob:` 下载，改由 `static/study/sw.js`（Service Worker）拦截 `/study/__dl/<slug 路径>`，用响应头 `Content-Disposition` 指定原文件名（文件名映射来自 `static/study/download-names.json`，由 `build_study.py` 自动生成）。链接本身仍是纯英文/拼音。桌面端仍直接使用 `<a download>`。大文件（GitHub Releases）受 GitHub 下载响应限制，文件名仍为 Release 资源名（`分类id-slug.ext`）。
 
 PDF 预览引擎按环境自动选择：
 

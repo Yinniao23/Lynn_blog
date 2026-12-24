@@ -557,15 +557,26 @@
 
   /* ------------------------------------------------------------
      2b. 手机端下载时保留原文件名
-     手机浏览器 / 微信、QQ 内置浏览器经常忽略 <a download>，直接用链接末尾的
-     英文 slug 当文件名。这里在手机端改为先取回文件再生成 Blob 链接，用原文件名下载。
-     大文件（GitHub Releases）不走这里，避免把几百 MB 读进内存。
+     普通手机浏览器 / iOS Safari 支持 Blob 下载：先取回文件再生成 Blob 链接，用原文件名保存。
+     微信 / QQ 等内置浏览器不支持 blob: 下载（会提示「链接无效」），改为通过
+     /study/__dl/<slug 路径> 走 Service Worker 代理，由响应头 Content-Disposition
+     指定原文件名；链接本身仍是纯英文/拼音。大文件（GitHub Releases）不走这里。
      ------------------------------------------------------------ */
   function isMobileDownload() {
     var ua = navigator.userAgent || "";
     if (/Android|iPhone|iPad|iPod|Mobile|HarmonyOS|OpenHarmony/i.test(ua)) return true;
     if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) return true;
     return false;
+  }
+
+  function isInAppDownload() {
+    var ua = navigator.userAgent || "";
+    return isMobileDownload() && /MicroMessenger|QQ\/|MQQBrowser|DingTalk|Weibo/i.test(ua);
+  }
+
+  var swSupported = isMobileDownload() && "serviceWorker" in navigator;
+  if (swSupported) {
+    navigator.serviceWorker.register("/study/sw.js", { scope: "/study/" }).catch(function () {});
   }
 
   function saveBlobWithName(url, name) {
@@ -598,6 +609,45 @@
       });
   }
 
+  function proxyDownloadUrl(url) {
+    if (url.indexOf("/study/files/") !== 0) return "";
+    var rel = url.slice("/study/files/".length);
+    if (!rel || rel.indexOf("..") !== -1) return "";
+    var parts = rel.split("/").map(function (seg) {
+      return encodeURIComponent(seg);
+    });
+    return "/study/__dl/" + parts.join("/");
+  }
+
+  function downloadInApp(url) {
+    var proxy = proxyDownloadUrl(url);
+    if (!swSupported || !proxy) {
+      window.location.href = url;
+      return;
+    }
+    var navigated = false;
+    function go() {
+      if (navigated) return;
+      navigated = true;
+      window.location.href = proxy;
+    }
+    if (navigator.serviceWorker.controller) {
+      go();
+      return;
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", go, { once: true });
+    navigator.serviceWorker.ready.then(function () {
+      if (navigator.serviceWorker.controller) go();
+    });
+    // 等不到 Service Worker 控制就退回原始链接，保证能下载
+    setTimeout(function () {
+      if (!navigated) {
+        navigated = true;
+        window.location.href = url;
+      }
+    }, 1800);
+  }
+
   if (isMobileDownload()) {
     document.addEventListener("click", function (e) {
       var target = e.target && e.target.closest ? e.target.closest("a.study-download, #study-modal-download") : null;
@@ -607,7 +657,11 @@
       var url = target.getAttribute("href") || "";
       if (source !== "repo" || !name || !url || url === "#") return;
       e.preventDefault();
-      saveBlobWithName(url, name);
+      if (isInAppDownload()) {
+        downloadInApp(url);
+      } else {
+        saveBlobWithName(url, name);
+      }
     });
   }
 
