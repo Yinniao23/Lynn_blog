@@ -2,7 +2,8 @@
    学习资料页面交互
    1. 文件夹开合（默认全部关闭）+ 搜索 + 分类筛选
    2. 预览弹窗（PDF / 图片 / 文本），「新窗口打开」打开预览地址
-      手机/触屏端 PDF 改用 pdf.js 逐页按需渲染（见 openPdfPreview）
+      微信 / QQ 等内置浏览器 PDF 用 pdf.js 逐页按需渲染（见 openPdfPreview）；
+      桌面与常规手机浏览器保留原生 iframe，加载慢时可一键切换到分页渲染
    3. 大文件（GitHub Releases）可用性检测：未上传完成的显示「上传中」
    ================================================================ */
 (function () {
@@ -158,7 +159,125 @@
   var openLink = document.getElementById("study-modal-open");
   var dlLink = document.getElementById("study-modal-download");
   var closeBtn = modal.querySelector(".study-modal-close");
+  var panel = modal.querySelector(".study-modal-panel");
+  var resizeHandle = document.getElementById("study-modal-resize");
+  var maxBtn = document.getElementById("study-modal-max");
   var lastFocus = null;
+
+  /* ------------------------------------------------------------
+     预览框尺寸：拖右下角可调整宽高（记忆到 localStorage），双击恢复默认；
+     右上角按钮可最大化 / 还原。手机端隐藏这些控件。
+     ------------------------------------------------------------ */
+  var SIZE_KEY = "studyPreviewSize";
+
+  function clampPanelSize(w, h) {
+    var pad = 24;
+    var maxW = Math.max(320, window.innerWidth - pad * 2);
+    var maxH = Math.max(280, window.innerHeight - pad * 2);
+    var minW = Math.min(480, maxW);
+    var minH = Math.min(320, maxH);
+    return {
+      w: Math.round(Math.min(Math.max(w, minW), maxW)),
+      h: Math.round(Math.min(Math.max(h, minH), maxH)),
+    };
+  }
+
+  function applySavedPanelSize() {
+    if (!panel) return;
+    // 手机端预览框占满屏幕，不套用桌面端保存的尺寸
+    if (window.matchMedia("(max-width: 720px)").matches) {
+      panel.style.width = "";
+      panel.style.height = "";
+      return;
+    }
+    try {
+      var raw = localStorage.getItem(SIZE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || !saved.w || !saved.h) return;
+      var c = clampPanelSize(Number(saved.w), Number(saved.h));
+      panel.style.width = c.w + "px";
+      panel.style.height = c.h + "px";
+    } catch (e) {}
+  }
+
+  function resetPanelSize() {
+    if (!panel) return;
+    panel.style.width = "";
+    panel.style.height = "";
+    try {
+      localStorage.removeItem(SIZE_KEY);
+    } catch (e) {}
+  }
+
+  if (panel && resizeHandle) {
+    var drag = null;
+
+    function onDragMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var c = clampPanelSize(drag.w + (e.clientX - drag.x), drag.h + (e.clientY - drag.y));
+      panel.style.width = c.w + "px";
+      panel.style.height = c.h + "px";
+    }
+
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      drag = null;
+      panel.classList.remove("is-resizing");
+      window.removeEventListener("pointermove", onDragMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      var w = parseFloat(panel.style.width);
+      var h = parseFloat(panel.style.height);
+      if (w && h) {
+        try {
+          localStorage.setItem(SIZE_KEY, JSON.stringify({ w: Math.round(w), h: Math.round(h) }));
+        } catch (err) {}
+      }
+    }
+
+    resizeHandle.addEventListener("pointerdown", function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      panel.classList.remove("is-max");
+      if (maxBtn) {
+        maxBtn.setAttribute("aria-pressed", "false");
+        maxBtn.title = "最大化预览框";
+      }
+      var rect = panel.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, w: rect.width, h: rect.height };
+      panel.classList.add("is-resizing");
+      // 监听挂在 window 上，指针移出预览框（甚至移到 iframe 上）也能继续拖动
+      window.addEventListener("pointermove", onDragMove);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+    });
+
+    resizeHandle.addEventListener("dblclick", function () {
+      panel.classList.remove("is-max");
+      if (maxBtn) {
+        maxBtn.setAttribute("aria-pressed", "false");
+        maxBtn.title = "最大化预览框";
+      }
+      resetPanelSize();
+    });
+  }
+
+  if (panel && maxBtn) {
+    maxBtn.addEventListener("click", function () {
+      var on = panel.classList.toggle("is-max");
+      maxBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      maxBtn.title = on ? "还原预览框大小" : "最大化预览框";
+    });
+  }
+
+  window.addEventListener("resize", function () {
+    if (!panel || modal.hidden || panel.classList.contains("is-max")) return;
+    if (!panel.style.width) return;
+    var c = clampPanelSize(parseFloat(panel.style.width) || 0, parseFloat(panel.style.height) || 0);
+    panel.style.width = c.w + "px";
+    panel.style.height = c.h + "px";
+  });
 
   function baseName(name) {
     var parts = String(name || "").split("/");
@@ -217,11 +336,28 @@
     activeCleanup = null;
   }
 
-  function preferPdfJs() {
+  function shouldUsePdfJs() {
     var ua = navigator.userAgent || "";
-    var mobileUA = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
-    var iPadOS = navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua);
-    return mobileUA || iPadOS || window.matchMedia("(max-width: 820px)").matches;
+    // 1) 微信（含电脑版）、企业微信、QQ / TIM、钉钉、支付宝、微博、百度/UC/夸克等内置或国产浏览器：
+    //    要么没有可用的内嵌 PDF 查看器，要么会把 iframe 里的 PDF 当成下载（微信电脑版就是这样），
+    //    统一用 pdf.js 逐页渲染。
+    if (
+      /MicroMessenger|WindowsWechat|MacWechat|wxwork|QQ\/|MQQBrowser|QQBrowser|TIM\/|DingTalk|AlipayClient|Weibo|baiduboxapp|UCBrowser|Quark|HuaweiBrowser|MiuiBrowser|HeyTapBrowser|VivoBrowser/i.test(
+        ua
+      )
+    ) {
+      return true;
+    }
+    // 2) iOS 的 Safari 自带原生 PDF 查看器很快，保留 iframe；iOS 上其它浏览器（Chrome/Firefox/Edge 等）走 pdf.js
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+    if (isIOS) {
+      var isSafari = /Safari\//i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i.test(ua);
+      return !isSafari;
+    }
+    // 3) Android / HarmonyOS 手机：Chrome 等浏览器对 iframe 内嵌 PDF 支持很差（会变成下载或空白），统一 pdf.js
+    if (/Android|Mobile|HarmonyOS/i.test(ua)) return true;
+    // 4) 桌面 Chrome / Edge / Firefox / Safari：原生查看器，首屏最快，保留缩放/搜索/文字选择
+    return false;
   }
 
   function loadPdfJs() {
@@ -408,6 +544,8 @@
 
     lastFocus = trigger || null;
 
+    applySavedPanelSize();
+
     elName.textContent = d.name || "";
     elName.title = d.name || "";
     elExt.textContent = ext || "FILE";
@@ -443,12 +581,17 @@
     cleanupPreview();
     body.innerHTML = "";
     var loader = makeLoader();
+    var extraTimer = null;
     var slowTimer = setTimeout(function () {
       var t = loader.querySelector(".study-loader-text");
       if (t) t.textContent = "加载较慢，可点击右上角「新窗口打开」";
     }, 12000);
     function finish() {
       clearTimeout(slowTimer);
+      if (extraTimer) {
+        clearTimeout(extraTimer);
+        extraTimer = null;
+      }
       if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
     }
 
@@ -456,7 +599,7 @@
     var src = d.previewUrl || "";
 
     if (type === "pdf") {
-      if (preferPdfJs()) {
+      if (shouldUsePdfJs()) {
         openPdfPreview(src, d.name || "PDF 预览", loader, finish);
       } else {
         var iframe = document.createElement("iframe");
@@ -467,6 +610,30 @@
         iframe.addEventListener("load", finish);
         body.appendChild(iframe);
         body.appendChild(loader);
+        // 原生查看器迟迟没加载出来（大文件/慢网）时，给一个切换到分页渲染的按钮
+        extraTimer = setTimeout(function () {
+          if (!iframe.parentNode || !loader.parentNode) return;
+          var t = loader.querySelector(".study-loader-text");
+          if (t) t.textContent = "加载较慢，可以尝试分页预览";
+          if (loader.querySelector(".study-loader-btn")) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "study-loader-btn";
+          btn.textContent = "切换到分页预览";
+          btn.addEventListener("click", function () {
+            if (!iframe.parentNode) return;
+            if (extraTimer) {
+              clearTimeout(extraTimer);
+              extraTimer = null;
+            }
+            iframe.parentNode.removeChild(iframe);
+            if (btn.parentNode) btn.parentNode.removeChild(btn);
+            var label = loader.querySelector(".study-loader-text");
+            if (label) label.textContent = "正在加载预览…";
+            openPdfPreview(src, d.name || "PDF 预览", loader, finish);
+          });
+          loader.appendChild(btn);
+        }, 8000);
       }
     } else if (type === "image") {
       var img = document.createElement("img");
@@ -522,6 +689,28 @@
       openModal(row, btn);
     });
   });
+
+  // 需要 pdf.js 的环境：页面加载完后空闲时预热，首次点预览不用再等 1.5MB 的脚本和 worker
+  if (shouldUsePdfJs()) {
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var slowNet = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""));
+    if (!slowNet) {
+      var warm = function () {
+        setTimeout(function () {
+          loadPdfJs()
+            .then(function () {
+              // 顺手把 worker 也放进浏览器缓存，真正打开预览时不用再等
+              if (window.fetch) {
+                fetch(PDFJS_BASE + "pdf.worker.min.js", { cache: "force-cache" }).catch(function () {});
+              }
+            })
+            .catch(function () {});
+        }, 900);
+      };
+      if (document.readyState === "complete") warm();
+      else window.addEventListener("load", warm, { once: true });
+    }
+  }
 
   modal.querySelectorAll("[data-close]").forEach(function (el) {
     el.addEventListener("click", closeModal);

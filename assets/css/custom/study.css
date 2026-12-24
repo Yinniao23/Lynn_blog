@@ -743,6 +743,8 @@ html.study-modal-open body {
   flex-direction: column;
   width: min(1080px, 100%);
   height: min(88vh, 920px);
+  max-width: 100%;
+  max-height: 100%;
   border-radius: 1.15rem;
   overflow: hidden;
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
@@ -813,6 +815,84 @@ html.study-modal-open body {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+.study-modal-panel.is-max {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0.95rem;
+}
+
+.study-modal-panel.is-resizing {
+  transition: none;
+  user-select: none;
+}
+
+/* 拖动调整大小时屏蔽预览内容区的指针事件，避免鼠标移到 iframe / canvas 上丢失拖动 */
+.study-modal-panel.is-resizing .study-modal-body {
+  pointer-events: none;
+}
+
+.study-modal-max {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.study-modal-max svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.study-modal-max:hover {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-muted) 75%, transparent);
+}
+
+.study-modal-max[aria-pressed="true"] {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+/* 右下角拖拽手柄 */
+.study-modal-resize {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.45rem;
+  color: var(--color-muted-foreground);
+  background: color-mix(in srgb, var(--color-card) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12);
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.study-modal-resize svg {
+  width: 0.78rem;
+  height: 0.78rem;
+}
+
+.study-modal-resize:hover {
+  opacity: 1;
+  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 .study-modal-close {
@@ -957,6 +1037,24 @@ html.study-modal-open body {
   display: none;
 }
 
+.study-loader-btn {
+  margin-top: 0.15rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.study-loader-btn:hover {
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+
 .study-spinner {
   width: 1.5rem;
   height: 1.5rem;
@@ -1099,6 +1197,11 @@ html.study-modal-open body {
   }
 
   .study-modal-open-text {
+    display: none;
+  }
+
+  .study-modal-resize,
+  .study-modal-max {
     display: none;
   }
 

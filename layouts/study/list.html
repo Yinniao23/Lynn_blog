@@ -7,6 +7,8 @@
   {{- $svgBook := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>` -}}
   {{- $svgClose := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>` -}}
   {{- $svgTriangle := `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.4 8.6 6l-4.4 3.6Z" fill="currentColor"/></svg>` -}}
+  {{- $svgResize := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 10 10 20"/><path d="M20 16 16 20"/></svg>` -}}
+  {{- $svgMaximize := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>` -}}
   {{- $svgExternal := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>` -}}
 
   <div class="study-page">
@@ -111,12 +113,18 @@
           <a class="study-btn study-btn-primary study-modal-download" id="study-modal-download">
             {{ $svgDownload | safeHTML }}<span>下载</span>
           </a>
+          <button type="button" class="study-modal-max" id="study-modal-max" aria-label="最大化预览框" aria-pressed="false" title="最大化预览框">
+            {{ $svgMaximize | safeHTML }}
+          </button>
           <button type="button" class="study-modal-close" data-close aria-label="关闭预览">
             {{ $svgClose | safeHTML }}
           </button>
         </div>
       </div>
       <div class="study-modal-body" id="study-modal-body"></div>
+      <div class="study-modal-resize" id="study-modal-resize" role="separator" aria-label="拖动调整预览框大小" title="拖动调整大小，双击恢复默认">
+        {{ $svgResize | safeHTML }}
+      </div>
     </div>
   </div>
 

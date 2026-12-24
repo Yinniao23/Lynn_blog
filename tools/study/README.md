@@ -50,7 +50,14 @@ data/study.json           # 页面清单（分类、分组、文件、大小、�
 预览能力：PDF 原生预览；doc/docx/ppt/pptx 用本机 Office 转成 PDF 预览；png/jpg 等图片、txt/md/csv 文本直接预览；其余（zip/rar/xls 等）只能下载。
 预览弹窗里的「新窗口打开」打开的是**预览地址**（Office 文档即转换后的 PDF），在浏览器新标签里直接看，不会触发下载；「下载」才是下载原文件。
 
-手机 / 触屏端：PDF 预览改用本地的 pdf.js（`static/study/vendor/pdfjs/`，3.11 legacy 版，1.5MB）逐页渲染——先显示第一页，其余页滚动到附近才渲染，离开后释放内存；文件按需分块请求，所以 18MB、上百页的 PDF 也能很快看到第一页。桌面端仍使用浏览器原生 PDF 查看器（iframe）。`static/study/vendor/` 不要删，构建脚本不会清理它。
+PDF 预览引擎按环境自动选择：
+
+- **桌面 Chrome / Edge / Firefox / Safari**：原生 PDF 查看器（iframe），首屏最快，保留缩放/搜索/文字选择；如果 8 秒还没加载出来，遮罩上会出现「切换到分页预览」按钮；
+- **微信（含电脑版）、企业微信、QQ / TIM、钉钉、支付宝、微博、百度/UC/夸克等内置或国产浏览器**：用本地托管的 pdf.js（`static/study/vendor/pdfjs/`，3.11 legacy 版，1.5MB）逐页渲染——先显示第一页，其余页滚动到附近才渲染，离开后释放内存；文件按需分块请求，所以 18MB、上百页的 PDF 也能很快看到第一页。微信电脑版这样也不会再被 iframe 触发下载；
+- **Android / HarmonyOS 手机浏览器**：同样走 pdf.js（Chrome 等对 iframe 内嵌 PDF 支持差）；**iOS Safari** 保留原生查看器；
+- 需要 pdf.js 的环境会在页面加载后空闲时预热脚本和 worker（弱网/省流量模式跳过）。
+
+预览框支持拖动右下角调整宽高（尺寸记在浏览器 localStorage，双击手柄恢复默认），右上角有最大化/还原按钮；手机端自动占满屏幕并隐藏这些控件。`static/study/vendor/` 不要删，构建脚本不会清理它。
 
 ## 二、增删文件 / 压缩包
 
