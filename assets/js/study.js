@@ -411,6 +411,8 @@
     openLink.href = d.previewUrl || d.url || "#";
     openLink.target = "_blank";
     dlLink.href = d.url || "#";
+    dlLink.setAttribute("data-source", d.source || "");
+    dlLink.setAttribute("data-filename", baseName(d.name || ""));
     if (isRelease) {
       dlLink.removeAttribute("download");
       dlLink.target = "_blank";
@@ -552,6 +554,62 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !modal.hidden) closeModal();
   });
+
+  /* ------------------------------------------------------------
+     2b. 手机端下载时保留原文件名
+     手机浏览器 / 微信、QQ 内置浏览器经常忽略 <a download>，直接用链接末尾的
+     英文 slug 当文件名。这里在手机端改为先取回文件再生成 Blob 链接，用原文件名下载。
+     大文件（GitHub Releases）不走这里，避免把几百 MB 读进内存。
+     ------------------------------------------------------------ */
+  function isMobileDownload() {
+    var ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod|Mobile|HarmonyOS|OpenHarmony/i.test(ua)) return true;
+    if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) return true;
+    return false;
+  }
+
+  function saveBlobWithName(url, name) {
+    if (!window.fetch || !window.URL || !URL.createObjectURL) {
+      window.location.href = url;
+      return;
+    }
+    fetch(url, { credentials: "same-origin" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.blob();
+      })
+      .then(function (blob) {
+        var objectUrl = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = name;
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () {
+          if (link.parentNode) link.parentNode.removeChild(link);
+          URL.revokeObjectURL(objectUrl);
+        }, 60000);
+      })
+      .catch(function () {
+        // 取回失败时退回原始链接，至少还能下载（只是文件名可能是 slug）
+        window.location.href = url;
+      });
+  }
+
+  if (isMobileDownload()) {
+    document.addEventListener("click", function (e) {
+      var target = e.target && e.target.closest ? e.target.closest("a.study-download, #study-modal-download") : null;
+      if (!target || target.classList.contains("is-disabled")) return;
+      var source = target.getAttribute("data-source") || "";
+      var name = target.getAttribute("data-filename") || target.getAttribute("download") || "";
+      var url = target.getAttribute("href") || "";
+      if (source !== "repo" || !name || !url || url === "#") return;
+      e.preventDefault();
+      saveBlobWithName(url, name);
+    });
+  }
 
   /* ------------------------------------------------------------
      3. 大文件（GitHub Releases）可用性检测

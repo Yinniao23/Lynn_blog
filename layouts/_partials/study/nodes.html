@@ -51,11 +51,11 @@
           </button>
         {{ end }}
         {{ if eq $f.source "repo" }}
-          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" download="{{ path.Base $f.name }}" title="下载 {{ path.Base $f.name }}">
+          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" download="{{ path.Base $f.name }}" data-source="repo" data-filename="{{ path.Base $f.name }}" title="下载 {{ path.Base $f.name }}">
             {{ $svgDownload | safeHTML }}<span>下载</span>
           </a>
         {{ else }}
-          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" target="_blank" rel="noopener noreferrer" title="下载 {{ path.Base $f.name }}">
+          <a class="study-btn study-btn-primary study-download" href="{{ $f.url }}" target="_blank" rel="noopener noreferrer" data-source="release" data-filename="{{ path.Base $f.name }}" title="下载 {{ path.Base $f.name }}">
             {{ $svgDownload | safeHTML }}<span>下载</span>
           </a>
         {{ end }}
