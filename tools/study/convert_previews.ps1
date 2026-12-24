@@ -31,7 +31,7 @@ if ($wordJobs.Count -gt 0) {
             $dest = $job.dest
             $dir = Split-Path -Parent $dest
             if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-            if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0)) { Log ("SKIP " + $job.id); continue }
+            if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0) -and ((Get-Item $dest).LastWriteTime -ge (Get-Item $job.src).LastWriteTime)) { Log ("SKIP " + $job.id); continue }
             try {
                 $doc = $word.Documents.Open($job.src, $false, $true)
                 $doc.ExportAsFixedFormat($dest, 17)
@@ -58,7 +58,7 @@ if ($pptJobs.Count -gt 0) {
             $dest = $job.dest
             $dir = Split-Path -Parent $dest
             if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-            if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0)) { Log ("SKIP " + $job.id); continue }
+            if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 0) -and ((Get-Item $dest).LastWriteTime -ge (Get-Item $job.src).LastWriteTime)) { Log ("SKIP " + $job.id); continue }
             try {
                 $pres = $ppt.Presentations.Open($job.src, $true, $false, $false)
                 $pres.SaveAs($dest, 32)
@@ -77,3 +77,13 @@ if ($pptJobs.Count -gt 0) {
 }
 
 Log "CONVERT DONE"
+
+# 转换完成后顺便把预览 PDF 线性化（需要 Ghostscript，找不到会自动跳过）
+try {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if ($py) {
+        & $py.Source (Join-Path $root "tools\study\optimize_previews.py") 2>&1 | ForEach-Object { Log $_ }
+    }
+} catch {
+    Log ("OPTIMIZE SKIP: " + $_.Exception.Message)
+}

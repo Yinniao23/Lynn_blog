@@ -44,8 +44,6 @@ body {
    ================================================================ */
 article.group > a > div {
   background: color-mix(in srgb, var(--color-card) 50%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent) !important;
   box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.06),
@@ -67,8 +65,6 @@ article.group > a > div:hover {
    ================================================================ */
 .friend-card {
   background: color-mix(in srgb, var(--color-card) 50%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent) !important;
   box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.06),
@@ -104,8 +100,6 @@ article.group > a > div:hover {
    ================================================================ */
 .author-section > div {
   background: color-mix(in srgb, var(--color-card) 45%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent) !important;
   box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.06),
@@ -115,21 +109,24 @@ article.group > a > div:hover {
 /* ================================================================
    4. 页头导航 — 增强毛玻璃
    ================================================================ */
-header > div {
+header.sticky > div {
   backdrop-filter: blur(20px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
   background: color-mix(in srgb, var(--color-card) 70%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent) !important;
 }
 
+/* 导航下拉面板（页面宽度调节、配色切换等）：保留主题原本底色，只去掉毛玻璃，
+   否则嵌套在导航栏的 backdrop-filter 在 Chromium 里会在弹窗外围漏出一圈白框 */
+.dropdown-menu,
+.nav-submenu {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* ================================================================
    5. 首页公告卡片（page-content）— 毛玻璃
    ================================================================ */
-.author-section ~ div > div[class*="bg-primary/10"],
-.post-list ~ div > div[class*="bg-primary/10"] {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
 
 /* ================================================================
    6. 自定义滚动条

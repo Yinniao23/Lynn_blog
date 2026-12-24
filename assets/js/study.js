@@ -2,8 +2,8 @@
    学习资料页面交互
    1. 文件夹开合（默认全部关闭）+ 搜索 + 分类筛选
    2. 预览弹窗（PDF / 图片 / 文本），「新窗口打开」打开预览地址
-      微信 / QQ 等内置浏览器 PDF 用 pdf.js 逐页按需渲染（见 openPdfPreview）；
-      桌面与常规手机浏览器保留原生 iframe，加载慢时可一键切换到分页渲染
+      微信 / QQ 等内置浏览器、Edge / Chrome、手机端 PDF 用 pdf.js 官方查看器分块加载（见 openPdfPreview）；
+      Firefox / Safari 桌面端保留原生 iframe，加载慢时可一键切换到 pdf.js 查看器
    3. 大文件（GitHub Releases）可用性检测：未上传完成的显示「上传中」
    ================================================================ */
 (function () {
@@ -318,13 +318,13 @@
   }
 
   /* ------------------------------------------------------------
-     PDF 预览：手机端用 pdf.js 逐页渲染
-     手机浏览器自带的 PDF 查看器通常要等整份文件下载/解析完才显示，
-     大文件在手机上容易一直转圈或失败。这里在手机/触屏端改用 pdf.js：
-     按需分块请求、先渲染第一页，其余页滚动到附近再渲染，离开后释放内存。
+     PDF 预览：用 pdf.js 官方查看器（4.5.136 legacy）
+     与学校平台的做法一致：查看器用 range/流式请求分块加载 PDF，
+     先显示第一页、后台继续拉取，大文件也不用等整份下载完；
+     内置页码跳转、缩放、搜索、目录。在 Edge / Chrome（含手机端）、
+     微信 / QQ 等内置浏览器、安卓手机启用（见 shouldUsePdfJs）。
      ------------------------------------------------------------ */
   var PDFJS_BASE = "/study/vendor/pdfjs/";
-  var pdfjsPromise = null;
   var activeCleanup = null;
 
   function cleanupPreview() {
@@ -340,7 +340,7 @@
     var ua = navigator.userAgent || "";
     // 1) 微信（含电脑版）、企业微信、QQ / TIM、钉钉、支付宝、微博、百度/UC/夸克等内置或国产浏览器：
     //    要么没有可用的内嵌 PDF 查看器，要么会把 iframe 里的 PDF 当成下载（微信电脑版就是这样），
-    //    统一用 pdf.js 逐页渲染。
+    //    统一用 pdf.js 查看器。
     if (
       /MicroMessenger|WindowsWechat|MacWechat|wxwork|QQ\/|MQQBrowser|QQBrowser|TIM\/|DingTalk|AlipayClient|Weibo|baiduboxapp|UCBrowser|Quark|HuaweiBrowser|MiuiBrowser|HeyTapBrowser|VivoBrowser/i.test(
         ua
@@ -356,184 +356,39 @@
     }
     // 3) Android / HarmonyOS 手机：Chrome 等浏览器对 iframe 内嵌 PDF 支持很差（会变成下载或空白），统一 pdf.js
     if (/Android|Mobile|HarmonyOS/i.test(ua)) return true;
-    // 4) 桌面 Chrome / Edge / Firefox / Safari：原生查看器，首屏最快，保留缩放/搜索/文字选择
+    // 4) 桌面 Edge / Chrome（Chromium 内核）：同样用 pdf.js 官方查看器
+    if (/Edg\/|Chrome\/|Chromium\//i.test(ua)) return true;
+    // 5) 桌面 Firefox / Safari：原生查看器
     return false;
   }
 
-  function loadPdfJs() {
-    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    if (pdfjsPromise) return pdfjsPromise;
-    pdfjsPromise = new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.src = PDFJS_BASE + "pdf.min.js";
-      script.onload = function () {
-        if (!window.pdfjsLib) {
-          reject(new Error("pdfjs unavailable"));
-          return;
-        }
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + "pdf.worker.min.js";
-        resolve(window.pdfjsLib);
-      };
-      script.onerror = function () {
-        pdfjsPromise = null;
-        reject(new Error("pdfjs load error"));
-      };
-      document.head.appendChild(script);
-    });
-    return pdfjsPromise;
-  }
-
   function openPdfPreview(src, title, loader, finish) {
-    var wrap = document.createElement("div");
-    wrap.className = "study-pdf";
-    wrap.setAttribute("role", "document");
-    wrap.setAttribute("aria-label", title);
-    body.appendChild(wrap);
-    body.appendChild(loader);
-
-    var disposed = false;
-    var doc = null;
-    var observer = null;
-    var loadingTask = null;
-    var rendered = new Map();
-
-    function releasePage(el) {
-      var entry = rendered.get(el);
-      if (!entry) return;
-      rendered.delete(el);
-      if (entry.task) {
-        try {
-          entry.task.cancel();
-        } catch (e) {}
-      }
-      if (entry.canvas) {
-        entry.canvas.width = 0;
-        entry.canvas.height = 0;
-        if (entry.canvas.parentNode) entry.canvas.parentNode.removeChild(entry.canvas);
-      }
-      el.classList.remove("is-ready");
-    }
-
-    function renderPage(el) {
-      if (disposed || !doc || rendered.has(el) || el.getAttribute("data-busy") === "1") return;
-      var num = Number(el.getAttribute("data-page"));
-      el.setAttribute("data-busy", "1");
-      doc
-        .getPage(num)
-        .then(function (page) {
-          if (disposed) return;
-          var width = wrap.clientWidth - 16;
-          if (width < 120) width = 120;
-          var base = page.getViewport({ scale: 1 });
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          var viewport = page.getViewport({ scale: (width / base.width) * dpr });
-          var canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.floor(viewport.width));
-          canvas.height = Math.max(1, Math.floor(viewport.height));
-          var ctx = canvas.getContext("2d", { alpha: false });
-          var task = page.render({ canvasContext: ctx, viewport: viewport });
-          rendered.set(el, { canvas: canvas, task: task });
-          return task.promise.then(function () {
-            if (disposed) return;
-            var label = el.querySelector(".study-pdf-pageno");
-            if (label) label.parentNode.removeChild(label);
-            el.appendChild(canvas);
-            el.classList.add("is-ready");
-            finish();
-          });
-        })
-        .catch(function (err) {
-          if (disposed) return;
-          if (err && err.name === "RenderingCancelledException") return;
-          el.classList.add("is-error");
-          var label = el.querySelector(".study-pdf-pageno");
-          if (label) label.textContent = "第 " + num + " 页加载失败";
-          finish();
-        })
-        .then(function () {
-          el.removeAttribute("data-busy");
-        });
-    }
-
-    loadPdfJs()
-      .then(function (pdfjsLib) {
-        if (disposed) return;
-        loadingTask = pdfjsLib.getDocument({
-          url: src,
-          rangeChunkSize: 65536,
-          disableAutoFetch: true,
-          disableStream: false,
-        });
-        return loadingTask.promise.then(function (pdfDoc) {
-          if (disposed) {
-            pdfDoc.destroy();
-            return;
-          }
-          doc = pdfDoc;
-          return doc.getPage(1).then(function (firstPage) {
-            if (disposed) return;
-            var base = firstPage.getViewport({ scale: 1 });
-            for (var i = 1; i <= doc.numPages; i++) {
-              var el = document.createElement("div");
-              el.className = "study-pdf-page";
-              el.setAttribute("data-page", String(i));
-              el.style.aspectRatio = base.width + " / " + base.height;
-              var no = document.createElement("span");
-              no.className = "study-pdf-pageno";
-              no.textContent = "第 " + i + " 页";
-              el.appendChild(no);
-              wrap.appendChild(el);
-            }
-            observer = new IntersectionObserver(
-              function (entries) {
-                entries.forEach(function (entry) {
-                  if (entry.isIntersecting) renderPage(entry.target);
-                  else releasePage(entry.target);
-                });
-              },
-              { root: wrap, rootMargin: "800px 0px" }
-            );
-            Array.prototype.forEach.call(wrap.children, function (el) {
-              observer.observe(el);
-            });
-          });
-        });
-      })
-      .catch(function () {
-        if (disposed) return;
-        // pdf.js 加载失败时退回浏览器原生 iframe 预览
-        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-        var iframe = document.createElement("iframe");
-        iframe.className = "study-frame";
-        iframe.title = title;
-        iframe.setAttribute("allowfullscreen", "");
-        iframe.src = src + "#view=FitH";
-        iframe.addEventListener("load", finish);
-        body.insertBefore(iframe, loader);
-      });
-
-    activeCleanup = function () {
-      disposed = true;
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-      rendered.forEach(function (entry) {
-        if (entry.task) {
-          try {
-            entry.task.cancel();
-          } catch (e) {}
+    var absolute = src;
+    if (/^\//.test(src)) absolute = window.location.origin + src;
+    var viewerUrl =
+      PDFJS_BASE + "web/viewer.html?file=" + encodeURIComponent(absolute) + "#view=FitH";
+    var iframe = document.createElement("iframe");
+    iframe.className = "study-frame study-pdf-viewer";
+    iframe.title = title;
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.addEventListener("load", function () {
+      finish();
+      // 隐藏查看器自带的下载 / 打开本地文件按钮，避免和弹窗头部的「下载原文件」混淆
+      try {
+        var doc = iframe.contentDocument;
+        if (doc && !doc.getElementById("study-hide-toolbar-actions")) {
+          var style = doc.createElement("style");
+          style.id = "study-hide-toolbar-actions";
+          style.textContent =
+            "#download, #downloadButton, #openFile, #secondaryDownload, #secondaryOpenFile { display: none !important; }";
+          doc.head.appendChild(style);
         }
-      });
-      rendered.clear();
-      if (loadingTask) {
-        try {
-          loadingTask.destroy();
-        } catch (e) {}
-        loadingTask = null;
-      }
-      doc = null;
-    };
+      } catch (e) {}
+    });
+    iframe.src = viewerUrl;
+    body.appendChild(iframe);
+    body.appendChild(loader);
+    activeCleanup = function () {};
   }
 
   function openModal(row, trigger) {
@@ -689,28 +544,6 @@
       openModal(row, btn);
     });
   });
-
-  // 需要 pdf.js 的环境：页面加载完后空闲时预热，首次点预览不用再等 1.5MB 的脚本和 worker
-  if (shouldUsePdfJs()) {
-    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    var slowNet = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""));
-    if (!slowNet) {
-      var warm = function () {
-        setTimeout(function () {
-          loadPdfJs()
-            .then(function () {
-              // 顺手把 worker 也放进浏览器缓存，真正打开预览时不用再等
-              if (window.fetch) {
-                fetch(PDFJS_BASE + "pdf.worker.min.js", { cache: "force-cache" }).catch(function () {});
-              }
-            })
-            .catch(function () {});
-        }, 900);
-      };
-      if (document.readyState === "complete") warm();
-      else window.addEventListener("load", warm, { once: true });
-    }
-  }
 
   modal.querySelectorAll("[data-close]").forEach(function (el) {
     el.addEventListener("click", closeModal);

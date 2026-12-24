@@ -29,8 +29,6 @@
   border-radius: 1.25rem;
   background: color-mix(in srgb, var(--color-card) 46%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-border) 46%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: var(--study-shadow);
 }
 
@@ -145,8 +143,6 @@
   border-radius: var(--study-radius);
   background: var(--study-glass);
   border: 1px solid var(--study-glass-border);
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
   box-shadow: var(--study-shadow);
 }
 
@@ -294,8 +290,6 @@
   border-radius: 0.95rem;
   border: 1px solid var(--study-glass-border);
   background: var(--study-glass);
-  backdrop-filter: blur(16px) saturate(170%);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
   box-shadow: var(--study-shadow);
   color: inherit;
   font: inherit;
@@ -464,8 +458,6 @@
   border-radius: 0.95rem;
   background: var(--study-glass);
   border: 1px solid var(--study-glass-border);
-  backdrop-filter: blur(16px) saturate(175%);
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
   box-shadow: var(--study-shadow);
   transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 }
@@ -749,8 +741,6 @@ html.study-modal-open body {
   overflow: hidden;
   background: color-mix(in srgb, var(--color-card) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
   animation: study-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

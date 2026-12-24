@@ -54,6 +54,7 @@ except ImportError:  # 首次使用自动安装，避免换一个 python 就报 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = Path(r"C:\Users\liyinan\Desktop\学习资料")
 LARGE_THRESHOLD = 20 * 1024 * 1024  # >= 20MB 走 GitHub Release
+PDF_PREVIEW_THRESHOLD = 1 * 1024 * 1024  # >= 1MB 的 PDF 额外生成线性化预览副本（原文件仍供下载）
 RELEASE_TAG = "study-materials-v1"
 RELEASE_REPO = "Yinniao23/Lynn_blog"
 RELEASE_BASE = f"https://github.com/{RELEASE_REPO}/releases/download/{RELEASE_TAG}"
@@ -470,7 +471,24 @@ def main() -> int:
                 copy_file(full, dest)
             if ext == "pdf":
                 item["preview"] = "pdf"
-                item["previewUrl"] = item["url"]
+                preview_dest = STATIC_PREVIEW / cat_id / f"{slug}.pdf"
+                head = b""
+                try:
+                    with full.open("rb") as fh:
+                        head = fh.read(2048)
+                except OSError:
+                    pass
+                if size >= PDF_PREVIEW_THRESHOLD and b"/Linearized" not in head:
+                    # 大 PDF：单独生成一份线性化的预览副本（第一页在文件开头，可边下边看），
+                    # 原文件保持不变，仍作为下载文件
+                    item["previewUrl"] = f"/study/preview/{cat_id}/{slug}.pdf"
+                    expected_previews.add(preview_dest)
+                    if not args.no_copy:
+                        preview_dest.parent.mkdir(parents=True, exist_ok=True)
+                        if (not preview_dest.exists()) or preview_dest.stat().st_mtime < full.stat().st_mtime:
+                            copy_file(full, preview_dest)
+                else:
+                    item["previewUrl"] = item["url"]
             elif ext in IMAGE_EXT:
                 item["preview"] = "image"
                 item["previewUrl"] = item["url"]
@@ -529,6 +547,15 @@ def main() -> int:
                     removed += 1
                 elif path.is_dir() and not any(path.iterdir()):
                     path.rmdir()
+
+    # 把 static/study/preview 里还没线性化的 PDF 用 Ghostscript 线性化（增量，已线性化的会跳过）
+    if not args.no_copy:
+        try:
+            from optimize_previews import optimize_previews
+
+            optimize_previews(quiet=False)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[提示] 预览 PDF 线性化跳过: {exc}")
 
     (BUILD_DIR / "convert-jobs.json").write_text(
         json.dumps(convert_jobs, ensure_ascii=False, indent=2), encoding="utf-8"

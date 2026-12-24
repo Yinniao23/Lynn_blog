@@ -33,12 +33,13 @@
 tools/study/
 ├── build_study.py        # 扫描资料、复制小文件、生成 data/study.json 与任务清单
 ├── slugs.json            # 手动指定 slug（下载链接里的英文名）
-├── convert_previews.ps1  # 用本机 Office 把 doc/docx/ppt/pptx 转成 PDF 预览（增量）
+├── convert_previews.ps1  # 用本机 Office 把 doc/docx/ppt/pptx 转成 PDF 预览（增量，结束后自动线性化）
+├── optimize_previews.py  # 用 Ghostscript 把预览 PDF 线性化（Fast Web View，增量）
 ├── upload_large.py       # 把 >=20MB 的大文件上传到 GitHub Release（增量）
 └── .build/               # 中间产物与日志（已 gitignore，可随便删）
 static/study/
 ├── files/<分类>/<slug>.<ext>     # <20MB 的原件（GitHub Pages 托管，可预览 + 下载）
-└── preview/<分类>/<slug>.pdf     # Office 文档的 PDF 预览
+└── preview/<分类>/<slug>.pdf     # PDF 预览：Office 转换件 + >=1MB 原始 PDF 的线性化副本
 data/study.json           # 页面清单（分类、分组、文件、大小、下载/预览地址）
 ```
 
@@ -52,10 +53,10 @@ data/study.json           # 页面清单（分类、分组、文件、大小、�
 
 PDF 预览引擎按环境自动选择：
 
-- **桌面 Chrome / Edge / Firefox / Safari**：原生 PDF 查看器（iframe），首屏最快，保留缩放/搜索/文字选择；如果 8 秒还没加载出来，遮罩上会出现「切换到分页预览」按钮；
-- **微信（含电脑版）、企业微信、QQ / TIM、钉钉、支付宝、微博、百度/UC/夸克等内置或国产浏览器**：用本地托管的 pdf.js（`static/study/vendor/pdfjs/`，3.11 legacy 版，1.5MB）逐页渲染——先显示第一页，其余页滚动到附近才渲染，离开后释放内存；文件按需分块请求，所以 18MB、上百页的 PDF 也能很快看到第一页。微信电脑版这样也不会再被 iframe 触发下载；
-- **Android / HarmonyOS 手机浏览器**：同样走 pdf.js（Chrome 等对 iframe 内嵌 PDF 支持差）；**iOS Safari** 保留原生查看器；
-- 需要 pdf.js 的环境会在页面加载后空闲时预热脚本和 worker（弱网/省流量模式跳过）。
+- **桌面 Edge / Chrome**、**微信（含电脑版）、企业微信、QQ / TIM、钉钉、支付宝、微博、百度/UC/夸克等内置或国产浏览器**：用本地托管的 **pdf.js 4.5.136 legacy 官方查看器**（`static/study/vendor/pdfjs/`，与学校学习平台同款）：通过 HTTP Range 分块/流式加载，先显示第一页、后台继续拉取，大文件不用等整份下载完；内置页码跳转、缩放、搜索、目录、打印（查看器自带的下载/打开本地文件按钮已隐藏，避免和弹窗头部的「下载原文件」混淆）。微信电脑版这样也不会再被 iframe 触发下载；
+- **Android / HarmonyOS 手机浏览器**：同样走 pdf.js 官方查看器（Chrome 等对 iframe 内嵌 PDF 支持差）；**iOS Safari** 保留原生查看器；
+- **桌面 Firefox / Safari**：原生 PDF 查看器（iframe），保留缩放/搜索/文字选择；如果 8 秒还没加载出来，遮罩上会出现「切换到分页预览」按钮（即切换到 pdf.js 查看器）；
+- **预览 PDF 线性化**：`static/study/preview/` 下的预览 PDF 会被 Ghostscript 处理成线性化（Fast Web View）——第一页数据放在文件最前面，查看器只读前几块就能显示第一页。`>=1MB` 的原始 PDF 会额外复制一份线性化副本用于预览，原文件仍保持原样供下载（`<1MB` 的直接预览原件；本身就是线性化的如 18MB 雅思书不再复制）。找不到 Ghostscript 时这一步自动跳过，页面仍可正常预览，只是大文件首屏会慢一些。
 
 预览框支持拖动右下角调整宽高（尺寸记在浏览器 localStorage，双击手柄恢复默认），右上角有最大化/还原按钮；手机端自动占满屏幕并隐藏这些控件。`static/study/vendor/` 不要删，构建脚本不会清理它。
 
@@ -69,7 +70,7 @@ PDF 预览引擎按环境自动选择：
    ```bash
    python tools/study/build_study.py
    ```
-   会做四件事：重新扫描、把 <20MB 的文件复制到 `static/study/files/`、生成 `data/study.json`、清掉已经不在清单里的旧文件和旧预览。重复执行是安全的。
+   会做五件事：重新扫描、把 <20MB 的文件复制到 `static/study/files/`、为大 PDF 复制预览副本、生成 `data/study.json`、用 Ghostscript 线性化还没处理的预览 PDF，并清掉已经不在清单里的旧文件和旧预览。重复执行是安全的（已线性化的预览会自动跳过）。
    - 需要 `pypinyin` 把中文转拼音；没装的话脚本会自动执行 `python -m pip install pypinyin`，失败时才需要手动装。
    - 只看清单不复制文件：加 `--no-copy`。
    - 调整大文件阈值：加 `--threshold-mb 50`（默认 20）。
@@ -78,7 +79,8 @@ PDF 预览引擎按环境自动选择：
    ```bash
    powershell -ExecutionPolicy Bypass -File tools/study/convert_previews.ps1
    ```
-   需要本机装了 Microsoft Office；已存在的预览会自动跳过，只转新的。
+   需要本机装了 Microsoft Office；已存在的预览会自动跳过，源文件更新过的会重新转换，结束后会自动调用 `optimize_previews.py` 线性化。
+   也可以单独运行 `python tools/study/optimize_previews.py`（`--check` 只检查不修改）。Ghostscript 会优先找 `STUDY_GS` 环境变量、`gswin64c`/`gs`，Windows 上也能直接用 MiKTeX 自带的 `mgs.exe`。
 4. **（仅当新增了 >=20MB 的文件）上传大文件**：
    ```bash
    python tools/study/upload_large.py
